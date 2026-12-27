@@ -61,16 +61,19 @@ def register(
     db.commit()
     db.refresh(user)
 
-    token = create_access_token(
-        user_id=user.id,
-        role=user.role.value
-    )
+    access_token = create_access_token(
+    user_id=user.id,
+    role=user.role.value
+)
+
+    refresh_token = create_refresh_token(user.id)
 
     return {
-        "access_token": token,
-        "token_type": "bearer",
-        "user": user
-    }
+    "access_token": access_token,
+    "refresh_token": refresh_token,
+    "token_type": "bearer",
+    "user": user
+}
 
 
 @router.post("/login", response_model=TokenResponse)

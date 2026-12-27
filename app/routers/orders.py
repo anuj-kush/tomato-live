@@ -252,6 +252,35 @@ def update_order_status(
                 detail="Invalid rider action",
             )
 
+    elif current_user.role == UserRole.CUSTOMER:
+        # Customers can cancel only their own orders.
+        if order.customer_id != current_user.id:
+            raise HTTPException(
+                status_code=403,
+                detail="You can only cancel your own order",
+            )
+
+        allowed_transitions = {
+            OrderStatus.PLACED: [
+                OrderStatus.CANCELLED,
+            ]
+        }
+
+        if order.status != OrderStatus.PLACED:
+            raise HTTPException(
+                status_code=400,
+                detail="You can only cancel an order before restaurant acceptance",
+            )
+
+        if status_data.status.value != OrderStatus.CANCELLED.value:
+            raise HTTPException(
+                status_code=403,
+                detail="Customers can only cancel orders",
+            )
+
+
+        
+
     elif current_user.role == UserRole.ADMIN:
         allowed_transitions = {
             OrderStatus.PLACED: [
