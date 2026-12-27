@@ -20,7 +20,7 @@ Tomato Live provides a backend infrastructure for managing food delivery operati
 - Customer order creation and retrieval.
 - Server-side order total calculation.
 - Order lifecycle management.
-- Idempotent order creation using `Idempotency-Key`.
+- Idempotent order creation using Idempotency-Key.
 - Role-based order status transitions.
 - Customer order cancellation rules.
 
@@ -171,8 +171,9 @@ Install the following before running the project:
 ### 1. Clone the repository
 
 
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone https://github.com/anuj-kush/tomato-live.git
 cd tomato-live
+
 
 
 ### 2. Create a virtual environment
@@ -194,23 +195,45 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 
 
-### 4. Configure environment variables
+### 4. Configure Environment Variables
 
-Example configuration:
+Create your local environment file from the provided template.
+
+Windows PowerShell:
+
+powershell
+Copy-Item .env.example .env
+
+
+Linux / macOS:
+
+
+cp .env.example .env
+
+
+Open .env and configure the required values:
 
 env
 APP_NAME=Tomato Live
 DEBUG=True
 
-DATABASE_URL=database_url
+DATABASE_URL=postgresql+psycopg://tomato_user:tomato_password@localhost:5433/tomato_live
 REDIS_URL=redis://localhost:6379/0
 
-JWT_SECRET=your_secure_jwt_secret
+JWT_SECRET=replace_with_a_secure_random_secret
 JWT_ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=60
 
-WEBHOOK_SECRET=webhook_secret
-GEMINI_API_KEY=gemini_api_key
+WEBHOOK_SECRET=replace_with_your_webhook_secret
+GEMINI_API_KEY=your_gemini_api_key
+
+
+Use the actual variable names and configuration format defined in .env.example.
+
+Security notes:
+- Never commit your .env file.
+- Never publish API keys, passwords, JWT secrets, or webhook secrets.
+- Keep .env.example limited to placeholder values.
 
 
 
@@ -263,7 +286,7 @@ PONG
 
 Database configuration:
 
-Configure the following values in your `.env` file:
+Configure the following values in your .env file:
 
 env
 DATABASE_URL=postgresql+psycopg://tomato_user:tomato_password@localhost:5433/tomato_live
@@ -278,7 +301,7 @@ Stop the services:
 docker compose down
 
 
-To stop the containers without deleting persistent database data, use the command above. Avoid `docker compose down -v` unless you intentionally want to delete the volumes.
+To stop the containers without deleting persistent database data, use the command above. Avoid docker compose down -v unless you intentionally want to delete the volumes.
 
 ### 6. Run the FastAPI application
 
@@ -317,6 +340,25 @@ Use Swagger UI to explore available endpoints, provide authentication tokens, an
 
 ---
 
+## Test Account
+
+You can create a test customer account using the registration endpoint.
+
+Endpoint: POST /api/auth/register
+
+Example request:
+
+{
+  "full_name": "Test Customer",
+  "email": "customer@example.com",
+  "password": "Test@123456"
+}
+
+
+After registration, use POST /api/auth/login with the same credentials to obtain access and refresh tokens.
+
+Note: This is an example account. Register it in your own local or deployed environment before use. Do not publish real user credentials or authentication tokens.
+
 ## Testing
 
 The project includes automated tests using Pytest and FastAPI TestClient.
@@ -347,6 +389,22 @@ The automated tests cover:
 Three non-blocking warnings were reported during the latest test execution.
 
 ---
+
+## Feature Implementation Status
+
+| Module | Feature | Status |
+|---|---|---|
+| M1 | Authentication and Authorization | Implemented |
+| M2 | Order Management | Implemented |
+| M3 | Rider Management | Implemented |
+| M4 | Automated Rider Dispatch | Implemented |
+| M5 | Live Order Tracking (SSE) | Implemented |
+| M6 | Payment Webhooks | Implemented |
+| M7 | AI Customer Support | Implemented |
+
+Automated test results: 68 passed, 0 failed, with 3 non-blocking warnings.
+
+Note: Live integration and deployment verification may require additional testing.
 
 ## Security
 
@@ -390,6 +448,21 @@ Tomato Live – Food Ordering & Delivery Backend
 The backend is deployed on Render and provides REST APIs for user authentication, restaurant management, order processing, background task execution, and real-time order tracking.
 
 > Note: The API is hosted on Render's free tier, so the first request may take some time if the service is inactive.
+
+## AI Usage Log
+
+AI tools were used as development assistants during the project.
+
+| Area | AI Assistance |
+|---|---|
+| Development support | Help with understanding implementation approaches and debugging |
+| Code troubleshooting | Assistance in investigating errors and resolving development issues |
+| Documentation | Support in organizing README and architecture documentation |
+| Testing | Assistance in understanding test failures and improving test coverage |
+
+All project implementation decisions, code understanding, testing, and final verification were reviewed by the developer.
+
+The developer is responsible for understanding and maintaining the submitted code.
 
 ## Author
 
