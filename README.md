@@ -379,6 +379,18 @@ The project is ready for further integration testing and deployment preparation.
 
 ---
 
+## 🚀 Live Deployment
+
+Tomato Live – Food Ordering & Delivery Backend
+
+- Live API: https://tomato-live-ezfc.onrender.com
+- Swagger API Documentation: https://tomato-live-ezfc.onrender.com/docs
+- GitHub Repository: https://github.com/anuj-kush/tomato-live
+
+The backend is deployed on Render and provides REST APIs for user authentication, restaurant management, order processing, background task execution, and real-time order tracking.
+
+> Note: The API is hosted on Render's free tier, so the first request may take some time if the service is inactive.
+
 ## Author
 
 Anuj Kushwaha
