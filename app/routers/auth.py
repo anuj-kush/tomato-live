@@ -1,14 +1,10 @@
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-
-from datetime import datetime, timezone
-from fastapi import HTTPException
 from jose import JWTError, jwt
-from app.config import settings
 
+from app.config import settings
 from app.database import get_db
-from app.models import user
 from app.models.user import User, UserRole
 from app.schemas.auth import (
     RegisterRequest,
@@ -33,7 +29,7 @@ router = APIRouter(
 
 @router.post(
     "/register",
-    response_model=TokenResponse,
+    response_model=UserResponse,
     status_code=status.HTTP_201_CREATED
 )
 def register(
@@ -50,30 +46,18 @@ def register(
             detail="Email already registered"
         )
 
-    user = User(
+    new_user = User(
         full_name=data.full_name,
         email=data.email,
         password_hash=hash_password(data.password),
         role=UserRole.CUSTOMER
     )
 
-    db.add(user)
+    db.add(new_user)
     db.commit()
-    db.refresh(user)
+    db.refresh(new_user)
 
-    access_token = create_access_token(
-    user_id=user.id,
-    role=user.role.value
-)
-
-    refresh_token = create_refresh_token(user.id)
-
-    return {
-    "access_token": access_token,
-    "refresh_token": refresh_token,
-    "token_type": "bearer",
-    "user": user
-}
+    return new_user
 
 
 @router.post("/login", response_model=TokenResponse)
@@ -101,18 +85,18 @@ def login(
         )
 
     access_token = create_access_token(
-    user_id=user.id,
-    role=user.role.value
-)
+        user_id=user.id,
+        role=user.role.value
+    )
 
     refresh_token = create_refresh_token(user.id)
 
     return TokenResponse(
-    access_token=access_token,
-    refresh_token=refresh_token,
-    token_type="bearer",
-    user=user
-)
+        access_token=access_token,
+        refresh_token=refresh_token,
+        token_type="bearer",
+        user=user
+    )
 
 
 @router.get("/me", response_model=UserResponse)
@@ -122,11 +106,11 @@ def get_profile(
     return current_user
 
 
-
-
 @router.post("/refresh")
-def refresh_access_token(refresh_token: str):
-
+def refresh_access_token(
+    refresh_token: str,
+    db: Session = Depends(get_db)
+):
     try:
         payload = jwt.decode(
             refresh_token,
@@ -148,9 +132,19 @@ def refresh_access_token(refresh_token: str):
             detail="Invalid or expired refresh token"
         )
 
+    user = db.query(User).filter(
+        User.id == user_id
+    ).first()
+
+    if not user or not user.is_active:
+        raise HTTPException(
+            status_code=401,
+            detail="User not found or inactive"
+        )
+
     new_access_token = create_access_token(
-        user_id=user_id,
-        role="customer"
+        user_id=user.id,
+        role=user.role.value
     )
 
     return {
