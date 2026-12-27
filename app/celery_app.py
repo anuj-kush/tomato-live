@@ -15,4 +15,10 @@ celery_app.conf.update(
     result_serializer="json",
     timezone="UTC",
     enable_utc=True,
+    broker_use_ssl={
+        "ssl_cert_reqs": "required",
+    },
+    redis_backend_use_ssl={
+        "ssl_cert_reqs": "required",
+    },
 )
